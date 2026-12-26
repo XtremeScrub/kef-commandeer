@@ -4,6 +4,8 @@ cache/
 # KEF vendor firmware images — never redistribute
 /firmware-stock/
 /ref/
+# private firmware analysis dumps (CNE content incl. vendor secrets)
+/firmware/analysis/
 
 # rust build output
 lsxctl/target/
