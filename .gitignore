@@ -1,0 +1,14 @@
+# private working notes (home network details, check-in log) — not published
+/SCOPE.md
+cache/
+# KEF vendor firmware images — never redistribute
+/firmware-stock/
+/ref/
+
+# rust build output
+lsxctl/target/
+lsxctl/dist/
+lsxctl/.cargo/config.toml
+*.exe
+__pycache__/
+*.pyc

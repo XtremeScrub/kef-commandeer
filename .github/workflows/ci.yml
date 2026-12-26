@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: cargo test (Linux)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lsxctl
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: lsxctl -> target
+      - run: cargo test --locked
+
+  windows:
+    name: Windows x64 build
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: lsxctl
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: lsxctl -> target
+      - run: cargo build --release --locked
+      - name: Stage artifact
+        shell: pwsh
+        run: Copy-Item target\release\lsxctl.exe lsxctl-windows-x64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lsxctl-windows-x64
+          path: lsxctl/lsxctl-windows-x64.exe
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lsxctl-windows-x64
+          path: dist
+      - name: Create / update GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          asset="lsxctl-${GITHUB_REF_NAME}-windows-x64.exe"
+          mv dist/lsxctl-windows-x64.exe "dist/${asset}"
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "dist/${asset}" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" "dist/${asset}" \
+              --title "lsxctl ${GITHUB_REF_NAME}" \
+              --generate-notes
+          fi

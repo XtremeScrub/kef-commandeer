@@ -1,0 +1,13 @@
+[package]
+name = "lsxctl"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "lsxctl"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["glow", "default_fonts", "x11"] }
+kef-protocol = { path = "../kef-protocol" }
+png = "0.17"

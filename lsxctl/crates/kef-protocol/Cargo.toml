@@ -1,0 +1,9 @@
+[package]
+name = "kef-protocol"
+description = "KEF LSX (gen 1) control protocol on TCP 50001"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "kef_protocol"
+path = "src/lib.rs"

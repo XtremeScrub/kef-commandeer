@@ -1,0 +1,5 @@
+# Only needed for the Linux -> Windows cross-compile (scripts/zigcc).
+# Copy to .cargo/config.toml (gitignored) and adjust the absolute linker path.
+[target.x86_64-pc-windows-gnu]
+linker = "/absolute/path/to/lsxctl/scripts/zigcc"
+rustflags = ["-C", "link-self-contained=no"]

@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Zig-based linker wrapper for x86_64-pc-windows-gnu rustc link invocations.
+
+- Drops rustc's -Wl,-Bstatic / -Wl,-Bdynamic: after -Bstatic Zig switches to a
+  library lookup mode that refuses mingw import libs.
+- Prepends -L for the windows-targets import lib dir and for the extra import
+  libs (synchronization, msvcrt, pthread) Zig 0.17 does not ship.
+"""
+import glob
+import os
+import sys
+
+ZIG = os.path.expanduser("~/.local/zig/zig")
+EXTRA_LIB_DIR = os.path.expanduser("~/.local/xwin/lib")
+
+args = [a for a in sys.argv[1:] if a not in ("-Wl,-Bstatic", "-Wl,-Bdynamic")]
+
+libs = []
+home = os.path.expanduser("~")
+for d in sorted(
+    glob.glob(os.path.join(home, ".cargo/registry/src/*/windows_x86_64_gnu-*/lib"))
+):
+    libs += ["-L", d]
+libs += ["-L", EXTRA_LIB_DIR]
+
+os.execv(
+    ZIG,
+    [ZIG, "cc", "-target", "x86_64-windows-gnu", *libs, *args],
+)
