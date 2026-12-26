@@ -56,14 +56,23 @@ def recv_frame(sock, timeout=2.0):
 def main():
     host = sys.argv[1] if len(sys.argv) > 1 else "192.168.1.101"
     regs = [int(x, 16) for x in sys.argv[2:]] or DEFAULT_REGS
-    try:
-        s = socket.create_connection((host, 50001), timeout=3)
-        print(f"connected {host}:50001")
-    except OSError as e:
-        print(f"connect failed: {e}")
+    # The speaker's control server listens intermittently (it drops the listener for a
+    # while after every client disconnect) -> keep retrying the connect for up to ~90 s.
+    s = None
+    for attempt in range(90):
+        try:
+            s = socket.create_connection((host, 50001), timeout=3)
+            print(f"connected {host}:50001 (attempt {attempt + 1})")
+            break
+        except OSError as e:
+            if attempt == 0:
+                print(f"connect failed: {e} — retrying up to 90 s (server cycles its listener)")
+            time.sleep(3)
+    if s is None:
+        print("gave up: 50001 never accepted a connection")
         return 1
     s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-    time.sleep(0.2)
+    pass
     for reg in regs:
         s.sendall(bytes([0x47, reg, 0x80]))
         fr = recv_frame(s, 1.5)
