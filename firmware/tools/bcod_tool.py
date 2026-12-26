@@ -120,11 +120,24 @@ def cmd_extract(path, outdir):
     return 0
 
 
+HDR_SELFCRC_OFF = 0x4C
+HDR_SELFCRC_RANGE = (0x20, 0xD0)
+
+
+def hdr_selfcrc(data):
+    """CRC32 over file[0x20:0xd0] with the 0x4c field zeroed (bCoD header self-CRC)."""
+    a, b = HDR_SELFCRC_RANGE
+    buf = bytearray(data[a:b])
+    buf[HDR_SELFCRC_OFF - a : HDR_SELFCRC_OFF - a + 4] = b"\x00\x00\x00\x00"
+    return crc32(bytes(buf))
+
+
 def fix_container(data):
-    """Recompute each real segment's CRC field and the container CRC."""
+    """Recompute each real segment's CRC field, the header self-CRC and the container CRC."""
     for s in seg_entries(data):
         c = crc32(data[s["payload_off"] : s["payload_off"] + s["size"]])
         put_u32(data, s["crc_field"], c)
+    put_u32(data, HDR_SELFCRC_OFF, hdr_selfcrc(data))
     put_u32(data, HDR_CRC_OFF, crc32(data[0x20:]))
     return data
 
