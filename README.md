@@ -12,9 +12,9 @@ no numbers. KEF Commandeer takes the thing back.
 
 | Part | What | Status |
 |---|---|---|
-| **lsxctl** | Rust native Windows control app — one small `.exe`, talks straight to the speaker on TCP 50001, no server / no internet | **v0.1 — download from Releases** |
-| **LSX Remote** | iOS / iPadOS app, SwiftUI, direct LAN link | planned (CI-built, AltStore install path) |
-| **Lean firmware** | stripped & hardened stock image: config tier first, then code — code/DSP only with a proven recovery path | research stage — **nothing flashed or distributed** |
+| **lsxctl** | Rust native Windows control app — one small `.exe`, talks straight to the speaker on TCP 50001, no server / no internet | **v0.1 — download from Releases** (streaming / DLNA push next) |
+| **LSX Remote** | iOS / iPadOS app (SwiftUI, direct LAN) — **one app for what KEF Connect and KEF Stream did**: control + browse/stream | planned (CI-built, AltStore install path) |
+| **Lean firmware** | tuning-first patch set for the stock image: config tier first (no feature removal — Spotify Connect, multiroom, factory reset stay); code/DSP only with a proven recovery path | research stage — **nothing flashed or distributed** |
 
 ## Download
 

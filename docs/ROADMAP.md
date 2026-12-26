@@ -37,7 +37,7 @@ It **can** be a stripped, patched, hardened version of the stock image:
 | Tier | What changes | Safety lever | Status |
 |---|---|---|---|
 | F0 | Re-pack the stock payload byte-identical | proves toolchain, upload path, rollback | planned first step |
-| F1 | **Config tier** — the CNE text config (seg1): disable unused services, device naming, wake/standby tuning, resources in seg2 | edits config text, recompute CRC-32 | ready (gated) |
+| F1 | **Config tier** — the CNE text config (seg1): tuning only (device naming, wake/standby, AirPlay buffering) — **no feature removal**: Spotify Connect, multiroom and the KEF Connect factory-reset path must keep working | edits config text, recompute CRC-32 | ready (gated) |
 | F2 | **Code tier** — seg0 patches: fast boot path, control-server always-listening / multi-session / wedge fix, mDNS/DHCP-renew resilience, watchdog, telemetry hook, input-switch simplification | **blocked** on decoding the scatter/region format and on a proven recovery path | research only |
 | F3 | **DSP tier** — real PEQ, sub HP/LP with slopes and delay, loudness, limiter tuning | ADAU1451 program load path unverified; strict safety bounds required | research only |
 
@@ -96,6 +96,10 @@ Likelihoods are engineering estimates, not measurements.
   donor unit) exists. Code tier and DSP tier are read-only research until then.
 - Networking: the apps stay LAN-direct and use saved-IP configuration; no dependency on
   mDNS discovery working across NAT.
+- Product direction: **more features + efficiency, not fewer** — keep Spotify Connect,
+  keep Sirius/multiroom dormant-and-intact, keep the KEF Connect factory-reset button
+  working (hard acceptance criterion for every firmware image); one unified app does
+  control **and** streaming (DLNA/UPnP browsing + push) on iOS and Windows.
 
 ## 6. Protocol reference (stock firmware)
 
